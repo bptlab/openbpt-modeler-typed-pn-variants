@@ -1,3 +1,4 @@
+import { getConflictingArcWeights } from "./arcWeightLogic";
 import { getDataClassKey } from "./helpers";
 
 /**
@@ -82,11 +83,15 @@ export function isStructurallyIncorrect(
   );
   const hasUnboundByDataClassKey = unboundOutputDataClassKeys.length > 0;
 
+  // A list variable cannot be bound to two different numbers of values
+  const conflictingArcWeights = getConflictingArcWeights(incomingArcs);
+
   const isStructurallyIncorrect =
     hasArcsWithoutDataClass ||
     duplicateTargets.length > 0 ||
     duplicateSources.length > 0 ||
-    hasUnboundByDataClassKey;
+    hasUnboundByDataClassKey ||
+    conflictingArcWeights.length > 0;
 
   const message = isStructurallyIncorrect
     ? createStructuralIncorrectnessMessage(
@@ -94,6 +99,7 @@ export function isStructurallyIncorrect(
         duplicateSources,
         duplicateTargets,
         unboundOutputDataClassKeys,
+        conflictingArcWeights,
       )
     : "This transition is structurally correct.";
 
@@ -124,6 +130,7 @@ function createStructuralIncorrectnessMessage(
   duplicateSources: { id: string; name: string }[],
   duplicateTargets: { id: string; name: string }[],
   unboundOutputDataClassKeys: string[],
+  conflictingArcWeights: { variableName: string; weights: number[] }[],
 ): string {
   let errorMessage = "This transition can structurally never be fired!";
 
@@ -151,6 +158,15 @@ function createStructuralIncorrectnessMessage(
       })
       .join(", ");
     errorMessage += `\n\nThere are unbound output variables: ${varString}.`;
+  }
+  if (conflictingArcWeights.length > 0) {
+    const variablesString = conflictingArcWeights
+      .map(
+        ({ variableName, weights }) =>
+          `${variableName}[] (${weights.join(", ")})`,
+      )
+      .join(", ");
+    errorMessage += `\n\nA list variable must have the same arc weight on all incoming arcs. Different weights for: ${variablesString}.`;
   }
 
   return errorMessage;

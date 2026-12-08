@@ -6,6 +6,10 @@ import {
   hasAvailableTokensForAllArcs,
   isStructurallyIncorrect,
 } from "./earlyReturnLogic";
+import {
+  filterBindingsByArcWeights,
+  getArcWeightPerVariable,
+} from "./arcWeightLogic";
 import { checkExactSynchroConstraints } from "./exactSynchro";
 import {
   getNonInhibitorArcs,
@@ -101,7 +105,13 @@ export function getValidInputBindings(
     filteredInputBindings,
   );
 
-  return synchedInputBindings;
+  // Step 6: eliminate bindings with too few values for an arc weight
+  const weightedInputBindings = filterBindingsByArcWeights(
+    synchedInputBindings,
+    getArcWeightPerVariable(transition.incoming),
+  );
+
+  return weightedInputBindings;
 }
 
 export function transitionIsEnabled(transition: Transition): boolean {

@@ -296,6 +296,14 @@
   white-space: nowrap;
 }
 
+/* e.g. "select exactly 3" below the label of a list variable with an arc weight */
+.bts-fire-fields .bts-fire-hint {
+  display: block;
+  font-size: 11px;
+  font-style: italic;
+  color: #666;
+}
+
 .bts-fire-fields select,
 .bts-fire-fields .fjs-input,
 .bts-fire-fields .field-control {

@@ -1,3 +1,4 @@
+import { getArcWeight } from "./arcWeightLogic";
 import {
   createDataClassCombinationKeyFromDict,
   getDataClassFromKey,
@@ -114,7 +115,10 @@ function buildArcPlaceInfo(arc: Arc): ArcPlaceInfo {
   const arcObject = arc.businessObject;
   const place: Place = arcObject.source as Place;
   const isInhibitorArc: boolean = arcObject?.isInhibitorArc || false;
-  const isExactSyncing: boolean = arcObject?.isExactSynchronization || false;
+  // An arc weight replaces exact synchronization on the same arc
+  const isExactSyncing: boolean =
+    (arcObject?.isExactSynchronization || false) &&
+    getArcWeight(arcObject) === undefined;
 
   const dataClassInfoDict: {
     [dataClassKey: string]: string[];
