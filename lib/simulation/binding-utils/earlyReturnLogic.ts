@@ -1,4 +1,4 @@
-import { getConflictingArcWeights } from "./arcWeightLogic";
+import { getDisjointArcWeightRanges } from "./arcWeightLogic";
 import { getDataClassKey } from "./helpers";
 
 /**
@@ -83,15 +83,15 @@ export function isStructurallyIncorrect(
   );
   const hasUnboundByDataClassKey = unboundOutputDataClassKeys.length > 0;
 
-  // A list variable cannot be bound to two different numbers of values
-  const conflictingArcWeights = getConflictingArcWeights(incomingArcs);
+  // A list variable needs a number of values that all of its arc weight ranges allow
+  const disjointArcWeightRanges = getDisjointArcWeightRanges(incomingArcs);
 
   const isStructurallyIncorrect =
     hasArcsWithoutDataClass ||
     duplicateTargets.length > 0 ||
     duplicateSources.length > 0 ||
     hasUnboundByDataClassKey ||
-    conflictingArcWeights.length > 0;
+    disjointArcWeightRanges.length > 0;
 
   const message = isStructurallyIncorrect
     ? createStructuralIncorrectnessMessage(
@@ -99,7 +99,7 @@ export function isStructurallyIncorrect(
         duplicateSources,
         duplicateTargets,
         unboundOutputDataClassKeys,
-        conflictingArcWeights,
+        disjointArcWeightRanges,
       )
     : "This transition is structurally correct.";
 
@@ -130,7 +130,7 @@ function createStructuralIncorrectnessMessage(
   duplicateSources: { id: string; name: string }[],
   duplicateTargets: { id: string; name: string }[],
   unboundOutputDataClassKeys: string[],
-  conflictingArcWeights: { variableName: string; weights: number[] }[],
+  disjointArcWeightRanges: { variableName: string; ranges: string[] }[],
 ): string {
   let errorMessage = "This transition can structurally never be fired!";
 
@@ -159,14 +159,14 @@ function createStructuralIncorrectnessMessage(
       .join(", ");
     errorMessage += `\n\nThere are unbound output variables: ${varString}.`;
   }
-  if (conflictingArcWeights.length > 0) {
-    const variablesString = conflictingArcWeights
+  if (disjointArcWeightRanges.length > 0) {
+    const variablesString = disjointArcWeightRanges
       .map(
-        ({ variableName, weights }) =>
-          `${variableName}[] (${weights.join(", ")})`,
+        ({ variableName, ranges }) =>
+          `${variableName}[] (${ranges.join(", ")})`,
       )
       .join(", ");
-    errorMessage += `\n\nA list variable must have the same arc weight on all incoming arcs. Different weights for: ${variablesString}.`;
+    errorMessage += `\n\nThe arc weight ranges of a list variable must overlap on all incoming arcs. No common number of tokens for: ${variablesString}.`;
   }
 
   return errorMessage;

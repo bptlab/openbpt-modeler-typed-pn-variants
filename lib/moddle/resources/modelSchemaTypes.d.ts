@@ -32,7 +32,8 @@ interface Arc extends ModelElement {
     variableType?: DataClass;
     inscription: any | null; // TODO: check if can be null
     isExactSynchronization?: boolean;
-    weight?: number;
+    minWeight?: number;
+    maxWeight?: number;
   };
 }
 

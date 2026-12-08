@@ -8,7 +8,7 @@ import {
 } from "./earlyReturnLogic";
 import {
   filterBindingsByArcWeights,
-  getArcWeightPerVariable,
+  getArcWeightRangePerVariable,
 } from "./arcWeightLogic";
 import { checkExactSynchroConstraints } from "./exactSynchro";
 import {
@@ -105,10 +105,10 @@ export function getValidInputBindings(
     filteredInputBindings,
   );
 
-  // Step 6: eliminate bindings with too few values for an arc weight
+  // Step 6: eliminate bindings with too few values for an arc weight range
   const weightedInputBindings = filterBindingsByArcWeights(
     synchedInputBindings,
-    getArcWeightPerVariable(transition.incoming),
+    getArcWeightRangePerVariable(transition.incoming),
   );
 
   return weightedInputBindings;
