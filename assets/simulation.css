@@ -279,16 +279,13 @@
   background-color: #e8e8e8;
 }
 
-/* Ensure two-column layout: label (left) and control (right).
-   Apply to common adapter output shapes by selecting immediate children
-   and common form-js generated wrappers. */
+/* Ensure two-column layout: label (left) and control (right)
+   by flattening the binding form's row wrappers. */
 .bts-fire-fields > * {
   display: contents !important;
 }
 
-.bts-fire-fields label,
-.bts-fire-fields .fjs-label,
-.bts-fire-fields .field-label {
+.bts-fire-fields label {
   /* label min-width will be adjusted dynamically by JS; provide a sensible default */
   min-width: 120px;
   margin: 0;
@@ -296,9 +293,7 @@
   white-space: nowrap;
 }
 
-.bts-fire-fields select,
-.bts-fire-fields .fjs-input,
-.bts-fire-fields .field-control {
+.bts-fire-fields select {
   flex: 1 1 auto;
   width: 100%;
 }
